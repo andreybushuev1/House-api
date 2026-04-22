@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Предсказание цены квартиры</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a1a;
+      padding: 2rem 1rem;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      margin-bottom: 2rem;
+      color: #2563eb;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto 2rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    .card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #6b7280;
+      margin-bottom: 1rem;
+    }
+    .field { margin-bottom: .75rem; }
+    label {
+      display: block;
+      font-size: .8rem;
+      color: #374151;
+      margin-bottom: .25rem;
+    }
+    input[type=number] {
+      width: 100%;
+      padding: .45rem .6rem;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: .9rem;
+      transition: border-color .15s;
+    }
+    input[type=number]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    .actions {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: .7rem 2.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #93c5fd; cursor: not-allowed; }
+    #result {
+      max-width: 480px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 1.5rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      display: none;
+    }
+    #result .label { font-size: .85rem; color: #6b7280; margin-bottom: .4rem; }
+    #result .price { font-size: 2rem; font-weight: 700; color: #2563eb; }
+    #error {
+      max-width: 480px;
+      margin: 1rem auto 0;
+      padding: 1rem;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      color: #b91c1c;
+      display: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Предсказание цены квартиры</h1>
+
+  <form id="form">
+    <div class="grid">
+
+      <!-- Квартира -->
+      <div class="card">
+        <h2>Квартира</h2>
+        <div class="field"><label>Общая площадь (м²)</label><input type="number" name="full_sq" value="50" step="0.1" required /></div>
+        <div class="field"><label>Жилая площадь (м²)</label><input type="number" name="life_sq" value="30" step="0.1" required /></div>
+        <div class="field"><label>Площадь кухни (м²)</label><input type="number" name="kitch_sq" value="10" step="0.1" required /></div>
+        <div class="field"><label>Этаж</label><input type="number" name="floor" value="5" required /></div>
+        <div class="field"><label>Кол-во этажей в доме</label><input type="number" name="max_floor" value="12" required /></div>
+        <div class="field"><label>Кол-во комнат</label><input type="number" name="num_room" value="2" required /></div>
+        <div class="field"><label>Год постройки</label><input type="number" name="build_year" value="1990" required /></div>
+      </div>
+
+      <!-- Расположение -->
+      <div class="card">
+        <h2>Расположение</h2>
+        <div class="field"><label>Площадь района (м²)</label><input type="number" name="area_m" value="5000000" step="1" required /></div>
+        <div class="field"><label>До МКАД (км)</label><input type="number" name="mkad_km" value="5" step="0.1" required /></div>
+        <div class="field"><label>До Кремля (км)</label><input type="number" name="kremlin_km" value="10" step="0.1" required /></div>
+        <div class="field"><label>До метро пешком (мин)</label><input type="number" name="metro_min_walk" value="15" step="0.1" required /></div>
+        <div class="field"><label>До метро пешком (км)</label><input type="number" name="metro_km_walk" value="1.2" step="0.01" required /></div>
+        <div class="field"><label>До метро на авто (мин)</label><input type="number" name="metro_min_avto" value="10" step="0.1" required /></div>
+        <div class="field"><label>До метро на авто (км)</label><input type="number" name="metro_km_avto" value="2" step="0.01" required /></div>
+      </div>
+
+      <!-- Экология и промышленность -->
+      <div class="card">
+        <h2>Экология и инфраструктура района</h2>
+        <div class="field"><label>Зелёные зоны в 1 км² (%)</label><input type="number" name="green_part_1000" value="15" step="0.1" required /></div>
+        <div class="field"><label>Пром. зоны в 1 км² (%)</label><input type="number" name="prom_part_1000" value="5" step="0.1" required /></div>
+        <div class="field"><label>Офисы в 1 км²</label><input type="number" name="office_count_1000" value="3" required /></div>
+        <div class="field"><label>ТРЦ в 1 км²</label><input type="number" name="trc_count_1000" value="2" required /></div>
+        <div class="field"><label>Досуг в 1 км²</label><input type="number" name="leisure_count_1000" value="1" required /></div>
+        <div class="field"><label>Доля зелёных зон района</label><input type="number" name="green_zone_part" value="0.2" step="0.01" required /></div>
+        <div class="field"><label>Доля пром. зон района</label><input type="number" name="indust_part" value="0.05" step="0.01" required /></div>
+      </div>
+
+      <!-- Социальная инфраструктура -->
+      <div class="card">
+        <h2>Социальная инфраструктура</h2>
+        <div class="field"><label>Дет. сады в районе</label><input type="number" name="preschool" value="5" required /></div>
+        <div class="field"><label>Школы в районе</label><input type="number" name="school" value="3" required /></div>
+        <div class="field"><label>Мед. учреждения</label><input type="number" name="healthcare" value="4" required /></div>
+        <div class="field"><label>Магазины</label><input type="number" name="shopping" value="10" required /></div>
+        <div class="field"><label>Офисные здания</label><input type="number" name="office" value="5" required /></div>
+      </div>
+
+      <!-- Демография -->
+      <div class="card">
+        <h2>Демография района</h2>
+        <div class="field"><label>Пожилые (65+)</label><input type="number" name="elder" value="1500" required /></div>
+        <div class="field"><label>Молодёжь (18–34)</label><input type="number" name="young" value="3000" required /></div>
+        <div class="field"><label>Работающие</label><input type="number" name="work" value="8000" required /></div>
+        <div class="field"><label>Дети 0–6 лет</label><input type="number" name="field_0_6_age" value="800" required /></div>
+        <div class="field"><label>Дети 7–14 лет</label><input type="number" name="field_7_14_age" value="700" required /></div>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button type="submit" id="btn">Предсказать цену</button>
+    </div>
+  </form>
+
+  <div id="result">
+    <div class="label">Предсказанная цена</div>
+    <div class="price" id="price-text"></div>
+  </div>
+  <div id="error"></div>
+
+  <script>
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn");
+      const result = document.getElementById("result");
+      const errorDiv = document.getElementById("error");
+
+      btn.disabled = true;
+      btn.textContent = "Считаем...";
+      result.style.display = "none";
+      errorDiv.style.display = "none";
+
+      const data = Object.fromEntries(
+        Array.from(e.target.elements)
+          .filter(el => el.name)
+          .map(el => [el.name, parseFloat(el.value)])
+      );
+
+      try {
+        const resp = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!resp.ok) {
+          const err = await resp.json();
+          throw new Error(err.detail || resp.statusText);
+        }
+        const json = await resp.json();
+        document.getElementById("price-text").textContent = json.price_formatted;
+        result.style.display = "block";
+      } catch (err) {
+        errorDiv.textContent = "Ошибка: " + err.message;
+        errorDiv.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Предсказать цену";
+      }
+    });
+  </script>
+</body>
+</html>
